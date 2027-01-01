@@ -1,8 +1,4 @@
-const {
-  sendSuccess,
-  sendError,
-  sendValidationError,
-} = require("../utils/response");
+const { sendSuccess } = require("../utils/response");
 
 const { ValidationError } = require("../utils/errors");
 const logger = require("../utils/logger");
@@ -24,28 +20,18 @@ class BaseController {
     });
 
     if (error) {
-      const messages = error.details.map((d) => d.message).join(", ");
+      const messages = error.details.map((detail) => detail.message).join(", ");
 
-      throw new ValidationError(messages, error.details);
+      throw new ValidationError(messages);
     }
 
     return value;
-  }
-
-  static handleValidationError(res, error) {
-    return sendValidationError(res, error);
   }
 
   static sendSuccess(res, message, data = null, statusCode = 200) {
     return sendSuccess(res, message, data, statusCode);
   }
 
-  static sendError(res, message, statusCode = 500, details = null) {
-    return sendError(res, message, statusCode, details);
-  }
-
-  // Starts an HTTP text stream.
-  // Call this before writing any streamed chunks.
   static startTextStream(res, statusCode = 200) {
     if (res.headersSent) {
       throw new Error("Response headers have already been sent.");
@@ -78,35 +64,8 @@ class BaseController {
     }
   }
 
-  static logAction(action, user = null, details = {}) {
-    const logData = {
-      action,
-      timestamp: new Date().toISOString(),
-      ...details,
-    };
-
-    if (user) {
-      logData.user = {
-        id: user._id || user.id,
-        email: user.email,
-        role: user.role,
-      };
-    }
-
-    logger.info(`Controller Action: ${action}`, logData);
-  }
-
-  // Strips sensitive fields before sending user data.
-  static sanitizeUser(user) {
-    if (!user) return null;
-
-    const sanitized = user.toObject ? user.toObject() : { ...user };
-
-    delete sanitized.password;
-    delete sanitized.__v;
-
-    return sanitized;
+  static logAction(action, details) {
+    logger.info(action, details);
   }
 }
-
 module.exports = BaseController;

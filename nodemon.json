@@ -3,11 +3,11 @@
     "watch": [
         "*.js",
         "routes",
-        "controllers",
+        "controller", "models",
         "services",
         "utils",
         "config",
-        "middleware",
+        "middlewares",
         "validation"
     ],
     "ignore": [

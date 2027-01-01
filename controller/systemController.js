@@ -15,7 +15,7 @@ class SystemController extends BaseController {
         ack(data);
       }
     } catch (error) {
-      logger.error("Failed to read system resources:", error);
+      logger.error("Failed to read system resources: " + error.name);
 
       if (typeof ack === "function") {
         ack({ error: "Failed to read system resources" });

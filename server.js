@@ -1,90 +1,77 @@
+const http = require("node:http");
 const express = require("express");
-const http = require("http");
-const logger = require("./utils/logger");
-const { setupRoutes } = require("./routes");
-const { initializeSocket } = require("./utils/socket");
 const config = require("./config/config");
-const DBConnect = require("./config/database");
+const database = require("./config/database");
 const { setupMiddleware } = require("./middlewares/setup");
-const { errorHandler, notFound } = require("./middlewares/errorHanndler");
+const { errorHandler, notFound } = require("./middlewares/errorHandler");
+const { setupRoutes } = require("./routes");
+const chatService = require("./services/ChatService");
+const logger = require("./utils/logger");
+const { initializeSocket } = require("./utils/socket");
 
-class Server {
-  constructor() {
-    this.app = express();
-    this.server = http.createServer(this.app); // HTTP server wrapping Express because we are using socket io
-    this.port = config.PORT;
-  }
+const app = express();
+const server = http.createServer(app);
+const shutdownTimeoutMs = 5000;
 
-  // this makes all the connections for db middleware routes etc
-  async initialize() {
+function failStartup(error) {
+  // MongoDB and HTTP error messages can include credentials or request data.
+  logger.error(
+    "Server startup failed: " +
+      error.name +
+      " (" +
+      (error.code || "check configuration and MongoDB") +
+      ")",
+  );
+  process.exit(1);
+}
+
+/** Close clients first so their cancellation handlers can save partial replies. */
+function registerShutdown(socketServer) {
+  let stopping = false;
+  async function shutdown(signal) {
+    if (stopping) return;
+    stopping = true;
+    logger.info("Closing server after " + signal);
+    setTimeout(() => {
+      logger.error("Shutdown deadline exceeded");
+      process.exit(1);
+    }, shutdownTimeoutMs).unref();
+
     try {
-      await DBConnect.connect(); // mongodb connection. DBconnect
-      setupMiddleware(this.app); // setting middlewares (cors and others)
-      setupRoutes(this.app); //calling all routes
-      this.app.use(notFound); //if anu unknown rout is came
-      this.app.use(errorHandler); //error handle
-
-      this.io = initializeSocket(this.server); // initialize socket io
-
-      logger.info("Server initialized successfully"); //logs all activities
+      // Socket.IO closes its underlying HTTP server too.
+      const closed = new Promise((resolve) => socketServer.close(resolve));
+      server.closeAllConnections();
+      await closed;
+      await chatService.drain();
+      await database.disconnect();
+      process.exit(0);
     } catch (error) {
-      //error catch
-      logger.error("Server initialization failed:", error);
-      process.exit(1); //stops server immediately. the number 1 tells the system what happened ( 1 for "stopped deu to error ")
+      logger.error("Shutdown failed: " + error.name);
+      process.exit(1);
     }
   }
-
-  //start
-  async start() {
-    await this.initialize(); //here we run all the connections in the initialize function
-
-    this.server.listen(this.port, async () => {
-      logger.info(
-        `Server running in ${config.NODE_ENV || "production"} mode on port ${this.port}`,
-      );
-    });
-    this.setupGraceFullShutdown(); //shutdown gracefully when exit the server
-  }
-
-  //shutdown
-  setupGraceFullShutdown() {
-    const graceFullShutdown = async (signal) => {
-      logger.info(`${signal} received. Self dying gracefully...(:`);
-
-      // close socket.io first
-      if (this.io) {
-        this.io.close(() => {
-          logger.info("Socket.IO closed!");
-        });
-      }
-
-      // force close all keep-alive connections
-      this.server.closeAllConnections(); // this is the key fix
-
-      //  now server.close() will actually fire
-      this.server.close(async () => {
-        logger.info("HTTP server closed!");
-
-        await DBConnect.disconnect();
-        logger.info("DB disconnected. Graceful shutdown completed!");
-        logger.info("Safe and clean exit");
-
-        process.exit(0);
-      });
-
-      // forced exit fallback if something hangs
-      const forceExit = setTimeout(() => {
-        logger.warn("Forced shutdown after timeout");
-        process.exit(1);
-      }, 5000);
-
-      forceExit.unref();
-    };
-    process.on("SIGTERM", () => graceFullShutdown("SIGTERM")); //process.on is listening to the OS.. SIGTERM = please stop gracefully
-    process.on("SIGINT", () => graceFullShutdown("SIGINT")); //SIGINT= please stop
-  }
+  process.on("SIGTERM", shutdown);
+  process.on("SIGINT", shutdown);
+  if (config.NODE_ENV === "test" && process.send)
+    process.once("disconnect", () => shutdown("test shutdown"));
 }
-const appServer = new Server(); // this will run the Server class's constructor function create the new object as the class do
-appServer.start(); // this will do the entire boot sequence
 
-module.exports = appServer.app; //exports express
+/** Recover interrupted turns before exposing history to the first client. */
+async function start() {
+  await database.connect();
+  await chatService.recover();
+  setupMiddleware(app);
+  setupRoutes(app);
+  app.use(notFound);
+  app.use(errorHandler);
+  registerShutdown(initializeSocket(server));
+  server.once("error", failStartup);
+  server.listen(config.PORT, "127.0.0.1", () => {
+    const { port } = server.address();
+    if (config.NODE_ENV === "test") process.send?.(port);
+    logger.info("Listening on loopback port " + port);
+  });
+}
+
+start().catch(failStartup);
+module.exports = app;

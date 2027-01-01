@@ -1,5 +1,5 @@
 const { checkHealth } = require("../controller/OllamaController.js");
-const SystemController = require("../controller/SystemController.js");
+const SystemController = require("../controller/systemController.js");
 const { isValidAck } = require("../validation/systemValidation");
 
 const registerSystemSocketRoutes = (socket) => {
@@ -11,8 +11,7 @@ const registerSystemSocketRoutes = (socket) => {
 
 const registerShuttapySocketRoutes = (socket) => {
   socket.on("shuttapy:health", (ack) => {
-    if (!checkHealth(ack)) return;
-    ack;
+    if (isValidAck(ack)) return checkHealth(ack);
   });
 };
 

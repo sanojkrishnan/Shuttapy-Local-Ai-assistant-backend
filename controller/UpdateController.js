@@ -8,7 +8,7 @@ class UpdateController extends BaseController {
       force: req.query.refresh === "true",
     });
 
-    BaseController.logAction("UPDATE_CHECK", null, {
+    BaseController.logAction("UPDATE_CHECK", {
       ollamaUpdateAvailable: result.ollama?.updateAvailable,
       modelUpdatesAvailable: result.ollama?.modelUpdatesAvailable,
     });
