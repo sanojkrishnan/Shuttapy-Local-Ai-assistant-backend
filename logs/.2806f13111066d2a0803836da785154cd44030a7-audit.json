@@ -6,16 +6,6 @@
     "auditLog": "C:\\Users\\sanoj\\OneDrive\\Desktop\\Work\\Ai Chat model\\Shuttapy Ai backend\\logs\\.2806f13111066d2a0803836da785154cd44030a7-audit.json",
     "files": [
         {
-            "date": 1791621211699,
-            "name": "C:\\Users\\sanoj\\OneDrive\\Desktop\\Work\\Ai Chat model\\Shuttapy Ai backend\\logs\\error-2026-10-10.log",
-            "hash": "1976f1c84bfb56a95f0a2fee62e24a369246af50130fe38879cbabf1d9331337"
-        },
-        {
-            "date": 1791696838568,
-            "name": "C:\\Users\\sanoj\\OneDrive\\Desktop\\Work\\Ai Chat model\\Shuttapy Ai backend\\logs\\error-2026-10-11.log",
-            "hash": "03d582ccbf9af39e9b55a926e8b47bd5dc31cbbc2fb18bb5160c898a903a5ed0"
-        },
-        {
             "date": 1791782870746,
             "name": "C:\\Users\\sanoj\\OneDrive\\Desktop\\Work\\Ai Chat model\\Shuttapy Ai backend\\logs\\error-2026-10-12.log",
             "hash": "ecaff473e707d70656ef00af9a7ddfa7fc1cdfcb1157cce1d99bf75368e98a2f"
@@ -39,6 +29,26 @@
             "date": 1792568904006,
             "name": "C:\\Users\\sanoj\\OneDrive\\Desktop\\Work\\Ai Chat model\\Shuttapy Ai backend\\logs\\error-2026-10-21.log",
             "hash": "69d2227bb93fe6393011f870c88f609b1a523d56aa461ee9915916b63148227c"
+        },
+        {
+            "date": 1792662898900,
+            "name": "C:\\Users\\sanoj\\OneDrive\\Desktop\\Work\\Ai Chat model\\Shuttapy Ai backend\\logs\\error-2026-10-22.log",
+            "hash": "a1c9a0a1bd92f203e32bd84714f7673c6ba328be99f156de184959fbec79cf90"
+        },
+        {
+            "date": 1792772337356,
+            "name": "C:\\Users\\sanoj\\OneDrive\\Desktop\\Work\\Ai Chat model\\Shuttapy Ai backend\\logs\\error-2026-10-23.log",
+            "hash": "935c8ba2542de9878eb204bd2a8ffbf556a8cdb70bb12163846a1c39149bc715"
+        },
+        {
+            "date": 1792838376785,
+            "name": "C:\\Users\\sanoj\\OneDrive\\Desktop\\Work\\Ai Chat model\\Shuttapy Ai backend\\logs\\error-2026-10-24.log",
+            "hash": "c7f996bc488f4a129dd656d8fe504da7bb711fee2e1b8e308beb3fab7908694a"
+        },
+        {
+            "date": 1792910562252,
+            "name": "C:\\Users\\sanoj\\OneDrive\\Desktop\\Work\\Ai Chat model\\Shuttapy Ai backend\\logs\\error-2026-10-25.log",
+            "hash": "7c841e6dd7e79b2c00b89f11bf3b75b10c629962783379ff272a2abac27a0562"
         }
     ],
     "hashType": "sha256"
